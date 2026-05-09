@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Tugas FoodOrder - Zefanya</title>
+</head>
+<body>
+    <div class="main-wrapper">
+        <header style="text-align: center;">
+            <h1 style="color: #c53b3b; margin-bottom: 0;">FoodOrder Express</h1>
+            <p style="margin-top: 5px; font-size: 14px;">Pesan Makanan Favoritmu Sekarang!</p>
+            
+            <div class="img-container">
+                <img src="foodorder.jpeg" style="width: 80%; aspect-ratio:16/9; object-fit:cover; border-radius: 8px;">
+            </div>
+        </header>
+
+        <div class="box-content">
+            <h3 style="color: #c53b3b;">Daftar Menu</h3>
+            <table id="tabelPesanan">
+                <tr>
+                    <tr style="background-color: #dc3545; color: white;">
+                        <th>No</th>
+                        <th>Nama Menu</th>
+                        <th>Harga</th>
+                        <th>Jumlah</th>
+                        <th>Aksi</th>
+                    </tr>
+                </tr>
+                <tr>
+                    <tr>
+                        <td>1</td>
+                        <td>Nasi Goreng</td>
+                        <td>Rp 18.000</td>
+                        <td id="qty-0">0</td>
+                        <td>
+                            <button class="tambah" onclick="tambahItem(0)">+</button>
+                            <button class="kurang" onclick="kurangItem(0)">-</button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>2</td>
+                        <td>Mie Ayam</td>
+                        <td>Rp 15.000</td>
+                        <td id="qty-1">0</td>
+                        <td>
+                            <button class="tambah" onclick="tambahItem(1)">+</button>
+                            <button class="kurang" onclick="kurangItem(1)">-</button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>3</td>
+                        <td>Es Teh Manis</td>
+                        <td>Rp 5.000</td>
+                        <td id="qty-2">0</td>
+                        <td>
+                            <button class="tambah" onclick="tambahItem(2)">+</button>
+                            <button class="kurang" onclick="kurangItem(2)">-</button>
+                        </td>
+                    </tr>
+                </tr>
+            </table>
+        </div>
+
+        <div class="box-content">
+            <h3 style="color: #c53b3b;">Data Pemesan</h3>
+            <div class="form-group">
+                <input type="text" id="cust_name" placeholder="Nama Pemesan" class="input-style">
+                <input type="text" id="cust_phone" placeholder="Nomor HP" class="input-style">
+                <textarea id="cust_addr" placeholder="Alamat" rows="3" class="input-style"></textarea>
+            </div>
+            
+            <div style="margin-top: 10px;">
+                <button onclick="checkOut()" class="btn-check">Checkout</button>
+                <button onclick="reset()" class="btn-clear">Reset Semua</button>
+            </div>
+        </div>
+
+        <div id="ringkasan-section" class="box-content" style="display: none; background-color: #fff8f8;">
+            <h3 style="color: #c53b3b;">Ringkasan Pesanan</h3>
+            <div id="isi-ringkasan"></div>
+        </div>
+</div>  
+    </div>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #efefef;
+            font-family: sans-serif;
+        }
+
+        .main-wrapper {
+            width: 600px;
+            margin: 30px auto;
+            background: #fff;
+            padding: 20px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+        }
+
+        .box-content {
+            border: 1px solid #ddd;
+            padding: 15px;
+            margin-top: 15px;
+            border-radius: 4px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        h3 {
+            margin-top: 0;
+            font-size: 18px;
+        }
+
+        .tambah { background-color: #038019; color: white; border: none; padding: 5px 10px; cursor: pointer; border-radius: 3px; }
+        .kurang { background-color: #dc3545; color: white; border: none; padding: 5px 12px; cursor: pointer; border-radius: 3px; }
+
+        .input-style {
+            width: 100%;
+            margin-bottom: 8px;
+            padding: 8px;
+            border: 1px solid #bbb;
+            border-radius: 4px;
+        }
+
+        .btn-check {
+            background-color: #c53b3b;
+            color: #fff;
+            border: none;
+            border-radius: 3px;
+            padding: 10px;
+            cursor: pointer;
+        }
+
+        .btn-clear {
+            background-color: #6c757d;
+            color: #fff;
+            border: none;
+            border-radius: 3px;
+            padding: 10px;
+            cursor: pointer;
+        }
+    </style>
+    <script>
+        const listHarga = [18000, 15000, 5000];
+        let jumlahPesanan = [0, 0, 0];
+
+        function tambahItem(index) {
+            jumlahPesanan[index]++;
+            document.getElementById('qty-' + index).innerText = jumlahPesanan[index];
+        }
+
+        function kurangItem(index) {
+            if (jumlahPesanan[index] > 0) {
+                jumlahPesanan[index]--;
+                document.getElementById('qty-' + index).innerText = jumlahPesanan[index];
+            }
+        }
+
+        function checkOut() {
+            let nama = document.getElementById('cust_name').value;
+            let telp = document.getElementById('cust_phone').value;
+            let alamat = document.getElementById('cust_addr').value;
+
+            let totalBarang = 0;
+            let totalHarga = 0;
+            let detailHTML = "";
+
+            const daftarMenu = ["Nasi Goreng", "Mie Ayam", "Es Teh Manis"];
+
+            for (let i = 0; i < jumlahPesanan.length; i++) {
+                if (jumlahPesanan[i] > 0) {
+                    let subtotal = jumlahPesanan[i] * listHarga[i];
+                    totalBarang += jumlahPesanan[i];
+                    totalHarga += subtotal;
+                    detailHTML += `${daftarMenu[i]} x ${jumlahPesanan[i]} = Rp ${subtotal.toLocaleString('id-ID')}<br>`;
+                }
+            }
+
+            if (nama == "" || telp == "" || alamat == "" || totalBarang == 0) {
+                alert("Lengkapi data pemesan dan pilih minimal 1 menu!");
+            } else {
+                alert(
+                    "Pesanan Berhasil!\n\n" +
+                    "Nama: " + nama + "\n" +
+                    "Total Item: " + totalBarang + "\n" +
+                    "Total Bayar: Rp " + totalHarga.toLocaleString('id-ID')
+                );
+            }
+
+            let diskon = 0;
+            let pesanDiskon = "";
+            if (totalBarang > 5) {
+                diskon = totalHarga * 0.1;
+                totalHarga = totalHarga - diskon;
+                pesanDiskon = `<p style="color: green; font-weight: bold;">Selamat! Anda dapat Diskon 10% (Rp ${diskon.toLocaleString('id-ID')})</p>`;
+            }
+
+            let ringkasanBox = document.getElementById('ringkasan-section');
+            let isiRingkasan = document.getElementById('isi-ringkasan');
+            
+            ringkasanBox.style.display = "block";
+            isiRingkasan.innerHTML = `
+                <p><strong>Nama:</strong> ${nama}</p>
+                ${detailHTML}
+                ${pesanDiskon}
+                <p><strong>Total Bayar: Rp ${totalHarga.toLocaleString('id-ID')}</strong></p>
+            `;
+        }
+
+        function reset() {
+            document.getElementById('cust_name').value = "";
+            document.getElementById('cust_phone').value = "";
+            document.getElementById('cust_addr').value = "";
+
+            for (let i = 0; i < jumlahPesanan.length; i++) {
+                jumlahPesanan[i] = 0;
+                document.getElementById('qty-' + i).innerText = "0";
+            }
+        }
+    </script>
+</body>
+</html>
